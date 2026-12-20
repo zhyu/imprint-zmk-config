@@ -27,9 +27,25 @@
 };
 
 
+// Defines &<name>, which runs `tap` on a single tap and `double_tap` on a double tap
+#define TAP_DANCE(name, tap, double_tap)        \
+    name: name {                                \
+        compatible = "zmk,behavior-tap-dance";  \
+        #binding-cells = <0>;                   \
+        tapping-term-ms = <200>;                \
+        bindings = <tap>, <double_tap>;         \
+    };
+
+
 // Bluetooth:
 // - one key to toggle the connection state of the selected device
 // - set the output to bluetooth before choosing the device
+
+// Defines &bt_<n>:
+// - tap: select device n
+// - double tap: disconnect device n
+#define BT_DEVICE(n) TAP_DANCE(bt_##n, &bt_select n, &bt BT_DISC n)
+
 / {
     macros {
         bt_select: bt_select{
@@ -43,34 +59,10 @@
         };
     };
     behaviors {
-        bt_0: bt_0 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "BT_0";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&bt_select 0>, <&bt BT_DISC 0>;
-        };
-        bt_1: bt_1 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "BT_1";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&bt_select 1>, <&bt BT_DISC 1>;
-        };
-        bt_2: bt_2 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "BT_2";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&bt_select 2>, <&bt BT_DISC 2>;
-        };
-        bt_3: bt_3 {
-            compatible = "zmk,behavior-tap-dance";
-            label = "BT_3";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&bt_select 3>, <&bt BT_DISC 3>;
-        };
+        BT_DEVICE(0)
+        BT_DEVICE(1)
+        BT_DEVICE(2)
+        BT_DEVICE(3)
     };
 };
 
@@ -83,19 +75,19 @@
 // - tap while locked: unlock the modifier
 // `mod_flag` is the MOD_* flag of the same key. It must not include the flag of the opposite side,
 // otherwise tapping e.g. right ctrl while left ctrl is locked would lock both of them.
-#define ONE_SHOT_MOD(name, key, mod_flag)                \
-    sticky_##name: sticky_##name {                       \
-        compatible = "zmk,behavior-mod-morph";           \
-        #binding-cells = <0>;                            \
-        bindings = <&sk key>, <&kt key>;                 \
-        mods = <(mod_flag)>;                             \
-    };                                                   \
-    osm_##name: one_shot_mod_##name {                    \
-        compatible = "zmk,behavior-tap-dance";           \
-        #binding-cells = <0>;                            \
-        tapping-term-ms = <200>;                         \
-        bindings = <&sticky_##name>, <&kt key>;          \
-    };
+#define ONE_SHOT_MOD(name, key, mod_flag)       \
+    sticky_##name: sticky_##name {              \
+        compatible = "zmk,behavior-mod-morph";  \
+        #binding-cells = <0>;                   \
+        bindings = <&sk key>, <&kt key>;        \
+        mods = <(mod_flag)>;                    \
+    };                                          \
+    TAP_DANCE(osm_##name, &sticky_##name, &kt key)
+
+// Defines &osl_<name>, a one shot layer:
+// - tap: sticky layer
+// - double tap: switch to the layer
+#define ONE_SHOT_LAYER(name, layer) TAP_DANCE(osl_##name, &sl layer, &to layer)
 
 / {
     behaviors {
@@ -107,25 +99,9 @@
         ONE_SHOT_MOD(ralt, RALT, MOD_RALT)
         ONE_SHOT_MOD(rgui, RGUI, MOD_RGUI)
 
-
-        osl_symbol: one_shot_layer_symbol {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sl LAYER_Symbol>, <&to LAYER_Symbol>;
-        };
-        osl_numnavi: one_shot_layer_numnavi {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sl LAYER_NumNavi>, <&to LAYER_NumNavi>;
-        };
-        osl_short: one_shot_layer_short {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sl LAYER_Short>, <&to LAYER_Short>;
-        };
+        ONE_SHOT_LAYER(symbol, LAYER_Symbol)
+        ONE_SHOT_LAYER(numnavi, LAYER_NumNavi)
+        ONE_SHOT_LAYER(short, LAYER_Short)
     };
 };
 
