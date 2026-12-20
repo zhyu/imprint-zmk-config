@@ -76,56 +76,36 @@
 
 
 // One shot modifiers and layers
+
+// Defines &osm_<name>, a one shot modifier for `key`:
+// - tap: sticky modifier
+// - double tap: lock the modifier
+// - tap while locked: unlock the modifier
+// `mod_flag` is the MOD_* flag of the same key. It must not include the flag of the opposite side,
+// otherwise tapping e.g. right ctrl while left ctrl is locked would lock both of them.
+#define ONE_SHOT_MOD(name, key, mod_flag)                \
+    sticky_##name: sticky_##name {                       \
+        compatible = "zmk,behavior-mod-morph";           \
+        #binding-cells = <0>;                            \
+        bindings = <&sk key>, <&kt key>;                 \
+        mods = <(mod_flag)>;                             \
+    };                                                   \
+    osm_##name: one_shot_mod_##name {                    \
+        compatible = "zmk,behavior-tap-dance";           \
+        #binding-cells = <0>;                            \
+        tapping-term-ms = <200>;                         \
+        bindings = <&sticky_##name>, <&kt key>;          \
+    };
+
 / {
     behaviors {
-        sticky_shift: sticky_shift {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&sk LSHIFT>, <&kt LSHIFT>;
-            mods = <(MOD_LSFT|MOD_RSFT)>;
-        };
-        osm_shift: one_shot_mod_shift {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sticky_shift>, <&kt LSHIFT>;
-        };
-        sticky_ctrl: sticky_ctrl {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&sk LCTRL>, <&kt LCTRL>;
-            mods = <(MOD_LCTL|MOD_RCTL)>;
-        };
-        osm_ctrl: one_shot_mod_ctrl {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sticky_ctrl>, <&kt LCTRL>;
-        };
-        sticky_alt: sticky_alt {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&sk LALT>, <&kt LALT>;
-            mods = <(MOD_LALT|MOD_RALT)>;
-        };
-        osm_alt: one_shot_mod_alt {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sticky_alt>, <&kt LALT>;
-        };
-        sticky_gui: sticky_gui {
-            compatible = "zmk,behavior-mod-morph";
-            #binding-cells = <0>;
-            bindings = <&sk LGUI>, <&kt LGUI>;
-            mods = <(MOD_LGUI|MOD_RGUI)>;
-        };
-        osm_gui: one_shot_mod_gui {
-            compatible = "zmk,behavior-tap-dance";
-            #binding-cells = <0>;
-            tapping-term-ms = <200>;
-            bindings = <&sticky_gui>, <&kt LGUI>;
-        };
+        ONE_SHOT_MOD(lshift, LSHIFT, MOD_LSFT)
+        ONE_SHOT_MOD(lctrl, LCTRL, MOD_LCTL)
+        ONE_SHOT_MOD(lalt, LALT, MOD_LALT)
+        ONE_SHOT_MOD(lgui, LGUI, MOD_LGUI)
+        ONE_SHOT_MOD(rctrl, RCTRL, MOD_RCTL)
+        ONE_SHOT_MOD(ralt, RALT, MOD_RALT)
+        ONE_SHOT_MOD(rgui, RGUI, MOD_RGUI)
 
 
         osl_symbol: one_shot_layer_symbol {
@@ -174,13 +154,13 @@
 
         layer_Base {
             bindings = <
-&kp F1           &kp F2  &kp F3    &kp F4    &kp F5      &kp F6                           &kp F7      &kp F8        &kp F9     &kp F10   &kp F11   &kp F12
-&none            &kp Q   &kp W     &kp E     &kp R       &kp T                            &kp Y       &kp U         &kp I      &kp O     &kp P     &none
-&none            &kp A   &kp S     &kp D     &kp F       &kp G                            &kp H       &kp J         &kp K      &kp L     &kp SEMI  &none
-&none            &kp Z   &kp X     &kp C     &kp V       &kp B                            &kp N       &kp M         &kp COMMA  &kp DOT   &kp FSLH  &none
-&mo LAYER_Magic  &none   &osm_alt  &osm_gui  &osm_ctrl                                                &osm_ctrl     &osm_gui   &osm_alt  &none     &mo LAYER_Magic
-                                             &kp SPACE   &osl_symbol  &kp DEL    &kp ESC  &osl_short  &kp RET
-                                             &osm_shift  &kp TAB      &none      &none    &kp BSPC    &osl_numnavi
+&kp F1           &kp F2  &kp F3     &kp F4     &kp F5       &kp F6                           &kp F7      &kp F8        &kp F9     &kp F10    &kp F11   &kp F12
+&none            &kp Q   &kp W      &kp E      &kp R        &kp T                            &kp Y       &kp U         &kp I      &kp O      &kp P     &none
+&none            &kp A   &kp S      &kp D      &kp F        &kp G                            &kp H       &kp J         &kp K      &kp L      &kp SEMI  &none
+&none            &kp Z   &kp X      &kp C      &kp V        &kp B                            &kp N       &kp M         &kp COMMA  &kp DOT    &kp FSLH  &none
+&mo LAYER_Magic  &none   &osm_lalt  &osm_lgui  &osm_lctrl                                                &osm_rctrl    &osm_rgui  &osm_ralt  &none     &mo LAYER_Magic
+                                               &kp SPACE    &osl_symbol  &kp DEL    &kp ESC  &osl_short  &kp RET
+                                               &osm_lshift  &kp TAB      &none      &none    &kp BSPC    &osl_numnavi
             >;
         };
 
