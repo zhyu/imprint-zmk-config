@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+
+description: Shows the keyboard status on the RGB underglow LEDs for a few seconds
+
+compatible: "zmk,behavior-rgb-status"
+
+include: zero_param.yaml

@@ -1,3 +1,6 @@
 build:
+  cmake: zmk-rgb-status
+  kconfig: zmk-rgb-status/Kconfig
   settings:
     board_root: .
+    dts_root: zmk-rgb-status

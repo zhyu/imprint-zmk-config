@@ -1,0 +1,14 @@
+/*
+ * SPDX-License-Identifier: MIT
+ */
+
+/ {
+    behaviors {
+        // Behavior can be invoked on peripherals, so name must be <= 8 characters.
+        rgb_status: rgb_stat {
+            compatible = "zmk,behavior-rgb-status";
+            #binding-cells = <0>;
+            display-name = "RGB Status";
+        };
+    };
+};

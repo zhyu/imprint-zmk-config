@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: MIT
+
+config ZMK_RGB_STATUS
+    bool "Show the keyboard status on the RGB underglow LEDs"
+    default y
+    depends on DT_HAS_ZMK_RGB_STATUS_STRIP_ENABLED
+    depends on DT_HAS_ZMK_RGB_STATUS_INDICATORS_ENABLED
+    depends on ZMK_RGB_UNDERGLOW
+    # Lets the central half show the battery level of the peripheral half
+    imply ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING if ZMK_SPLIT_ROLE_CENTRAL
+
+if ZMK_RGB_STATUS
+
+config ZMK_RGB_STATUS_INIT_PRIORITY
+    int "Init priority of the status strip"
+    default 91
+    help
+      Must be after the LED strip it draws on (LED_STRIP_INIT_PRIORITY).
+
+config ZMK_RGB_STATUS_BRIGHTNESS
+    int "Brightness of the status indicators in percent"
+    range 1 100
+    default 30
+    help
+      Capped to ZMK_RGB_UNDERGLOW_BRT_MAX.
+
+config ZMK_RGB_STATUS_FADE_IN_MS
+    int "Fade in duration in milliseconds"
+    range 1 60000
+    default 500
+
+config ZMK_RGB_STATUS_HOLD_MS
+    int "Time the status stays fully visible in milliseconds"
+    range 0 600000
+    default 7500
+
+config ZMK_RGB_STATUS_FADE_OUT_MS
+    int "Fade out duration in milliseconds"
+    range 1 60000
+    default 2000
+
+config ZMK_RGB_STATUS_FRAME_MS
+    int "Time between two frames in milliseconds"
+    range 10 1000
+    default 25
+
+config ZMK_RGB_STATUS_OUTPUT_FALLBACK
+    bool "Track the preferred output, needed by the output-fallback indicator"
+    default y
+    depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
+
+endif # ZMK_RGB_STATUS
