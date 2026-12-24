@@ -1,0 +1,7 @@
+# Lets this directory be used as a stand-alone ZMK module (e.g. after moving it to its own repository).
+name: zmk-rgb-status
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .

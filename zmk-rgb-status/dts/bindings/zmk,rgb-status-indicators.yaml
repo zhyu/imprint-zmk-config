@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Selects the LEDs which show the keyboard status. All values are LED indices on the strip of the
+  half which draws them. Every property is optional, indicators without LEDs are not shown.
+  On a split keyboard, peripherals only draw `battery`. Everything else is only known to, and drawn
+  by, the central half.
+
+compatible: "zmk,rgb-status-indicators"
+
+properties:
+  battery:
+    type: array
+    description: Gauge for the battery of the half drawing it, from empty to full
+  peripheral-battery:
+    type: array
+    description: Gauge for the battery of the (first) peripheral, from empty to full
+  layer-state:
+    type: array
+    description: One LED per layer, in layer order
+  ble-state:
+    type: array
+    description: One LED per BLE profile, in profile order
+  usb-state:
+    type: int
+  output-fallback:
+    type: int
+    description: Lights up if the preferred output is unavailable and the other one is in use
+  capslock:
+    type: int
+    description: Needs CONFIG_ZMK_HID_INDICATORS
+  numlock:
+    type: int
+    description: Needs CONFIG_ZMK_HID_INDICATORS
+  scrolllock:
+    type: int
+    description: Needs CONFIG_ZMK_HID_INDICATORS

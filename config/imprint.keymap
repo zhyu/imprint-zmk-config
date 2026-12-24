@@ -6,6 +6,7 @@
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/rgb.h>
+#include "rgb_status.dtsi"
 
 
 #define MEH(key) LA(LC(LS(key)))
@@ -106,6 +107,22 @@
 };
 
 
+// Magic key:
+// - hold: Magic layer
+// - tap: show the keyboard status on the LEDs
+/ {
+    behaviors {
+        magic: magic {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <200>;
+            bindings = <&mo>, <&rgb_status>;
+        };
+    };
+};
+
+
 / {
     chosen { zmk,physical-layout = &physical_layout_imprint_number_row_full_bottom_row; };
 
@@ -130,13 +147,13 @@
 
         layer_Base {
             bindings = <
-&kp F1           &kp F2  &kp F3     &kp F4     &kp F5       &kp F6                           &kp F7      &kp F8        &kp F9     &kp F10    &kp F11   &kp F12
-&none            &kp Q   &kp W      &kp E      &kp R        &kp T                            &kp Y       &kp U         &kp I      &kp O      &kp P     &none
-&none            &kp A   &kp S      &kp D      &kp F        &kp G                            &kp H       &kp J         &kp K      &kp L      &kp SEMI  &none
-&none            &kp Z   &kp X      &kp C      &kp V        &kp B                            &kp N       &kp M         &kp COMMA  &kp DOT    &kp FSLH  &none
-&mo LAYER_Magic  &none   &osm_lalt  &osm_lgui  &osm_lctrl                                                &osm_rctrl    &osm_rgui  &osm_ralt  &none     &mo LAYER_Magic
-                                               &kp SPACE    &osl_symbol  &kp DEL    &kp ESC  &osl_short  &kp RET
-                                               &osm_lshift  &kp TAB      &none      &none    &kp BSPC    &osl_numnavi
+&kp F1                 &kp F2  &kp F3     &kp F4     &kp F5       &kp F6                           &kp F7      &kp F8        &kp F9     &kp F10    &kp F11   &kp F12
+&none                  &kp Q   &kp W      &kp E      &kp R        &kp T                            &kp Y       &kp U         &kp I      &kp O      &kp P     &none
+&none                  &kp A   &kp S      &kp D      &kp F        &kp G                            &kp H       &kp J         &kp K      &kp L      &kp SEMI  &none
+&none                  &kp Z   &kp X      &kp C      &kp V        &kp B                            &kp N       &kp M         &kp COMMA  &kp DOT    &kp FSLH  &none
+&magic LAYER_Magic 0  &none   &osm_lalt  &osm_lgui  &osm_lctrl                                                &osm_rctrl    &osm_rgui  &osm_ralt  &none     &magic LAYER_Magic 0
+                                                     &kp SPACE    &osl_symbol  &kp DEL    &kp ESC  &osl_short  &kp RET
+                                                     &osm_lshift  &kp TAB      &none      &none    &kp BSPC    &osl_numnavi
             >;
         };
 

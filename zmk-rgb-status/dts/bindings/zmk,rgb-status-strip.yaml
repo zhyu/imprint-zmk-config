@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  Virtual LED strip which sits between the ZMK RGB underglow and the real LED strip. It passes the
+  underglow through, and draws the status indicators on top of it while they are active.
+  To use it, point the `zmk,underglow` chosen node at it.
+
+compatible: "zmk,rgb-status-strip"
+
+properties:
+  led-strip:
+    type: phandle
+    required: true
+    description: The real LED strip
+  chain-length:
+    type: int
+    required: true
+    description: Number of LEDs, normally the same as the chain-length of the real LED strip
