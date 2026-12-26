@@ -6,6 +6,7 @@ if(CONFIG_ZMK_RGB_STATUS)
   zephyr_library_sources(
     src/status_strip.c
     src/indicators.c
+    src/modifiers.c
     src/behavior_rgb_status.c
   )
 

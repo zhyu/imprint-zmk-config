@@ -1,4 +1,5 @@
 #include <behaviors/rgb_status.dtsi>
+#include <dt-bindings/zmk/modifiers.h>
 
 
 // Keyboard status shown on the LEDs, like the magic key of the Glove80
@@ -44,7 +45,13 @@
         // - outputs, on the thumb keys which select them in the Magic layer
         ble-state = <29 30 32 33>;
         usb-state = <34>;
-        // - whether the output in use is not the chosen one, on the inner key of the bottom row
-        output-fallback = <6>;
+        // - whether the output in use is not the chosen one, on the &kp DEL thumb key
+        output-fallback = <31>;
+        // - locked modifiers, on their keys. The key of shift already shows a bluetooth device, so
+        //   shift is on the unused key next to the magic key.
+        held-modifiers = <MOD_LSFT 21 MOD_LALT 16 MOD_LGUI 11 MOD_LCTL 6>;
+
+        // right half only: locked modifiers, on their keys
+        peripheral-held-modifiers = <MOD_RCTL 6 MOD_RGUI 11 MOD_RALT 16>;
     };
 };

@@ -132,6 +132,8 @@ static void frame_work_handler(struct k_work *work) {
         return;
     }
 
+    zmk_rgb_status_sync_modifiers();
+
     borrow_power();
     memset(status_pixels, 0, sizeof(status_pixels));
     zmk_rgb_status_draw(status_pixels);
