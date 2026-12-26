@@ -46,4 +46,5 @@ Brightness and durations are set by the `CONFIG_ZMK_RGB_STATUS_*` options in [Kc
 | `ble-state`                     | white: in use, green: connected, red: paired but not connected, purple: not paired |
 | `usb-state`                     | white: in use, green: connected, red: power only, purple: not connected            |
 | `output-fallback`               | red: the preferred output is unavailable, so the other one is in use               |
+| `held-modifiers`, `peripheral-held-modifiers` | red: held or locked, e.g. by `&kt` |
 | `capslock`, `numlock`, `scrolllock` | red: on (needs `CONFIG_ZMK_HID_INDICATORS=y`)                                  |

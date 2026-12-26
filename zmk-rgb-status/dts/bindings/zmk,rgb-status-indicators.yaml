@@ -3,8 +3,8 @@
 description: |
   Selects the LEDs which show the keyboard status. All values are LED indices on the strip of the
   half which draws them. Every property is optional, indicators without LEDs are not shown.
-  On a split keyboard, peripherals only draw `battery`. Everything else is only known to, and drawn
-  by, the central half.
+  On a split keyboard, peripherals only draw `battery` and `peripheral-held-modifiers`. Everything
+  else is only drawn by the central half.
 
 compatible: "zmk,rgb-status-indicators"
 
@@ -15,6 +15,14 @@ properties:
   peripheral-battery:
     type: array
     description: Gauge for the battery of the (first) peripheral, from empty to full
+  held-modifiers:
+    type: array
+    description: |
+      Pairs of a modifier (MOD_* from dt-bindings/zmk/modifiers.h) and the LED which lights up while
+      it is held or locked, e.g. <MOD_LCTL 6 MOD_LALT 16>
+  peripheral-held-modifiers:
+    type: array
+    description: Same as held-modifiers, but drawn by the peripheral on its own LEDs
   layer-state:
     type: array
     description: One LED per layer, in layer order

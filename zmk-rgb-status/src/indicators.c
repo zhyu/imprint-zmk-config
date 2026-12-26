@@ -37,6 +37,14 @@
     BUILD_ASSERT(DT_PROP_BY_IDX(node, prop, idx) < NUM_PIXELS,                                     \
                  "rgb-status-indicators: LED index in " #prop " exceeds the chain-length");
 #define CHECK_LEDS(prop) COND_CODE_1(HAS(prop), (DT_FOREACH_PROP_ELEM(NODE, prop, CHECK_LED)), ())
+// <modifier LED> pairs: the LEDs are at the odd indices
+#define CHECK_MODIFIER(node, prop, idx)                                                            \
+    BUILD_ASSERT(idx % 2 == 0 || DT_PROP_BY_IDX(node, prop, idx) < NUM_PIXELS,                     \
+                 "rgb-status-indicators: LED index in " #prop " exceeds the chain-length");
+#define CHECK_MODIFIERS(prop)                                                                      \
+    COND_CODE_1(HAS(prop), (DT_FOREACH_PROP_ELEM(NODE, prop, CHECK_MODIFIER)), ())                 \
+    BUILD_ASSERT(DT_PROP_LEN_OR(NODE, prop, 0) % 2 == 0,                                           \
+                 "rgb-status-indicators: " #prop " must be pairs of a modifier and a LED index");
 #define CHECK_SINGLE_LED(prop)                                                                     \
     BUILD_ASSERT(DT_PROP_OR(NODE, prop, 0) < NUM_PIXELS,                                           \
                  "rgb-status-indicators: LED index in " #prop " exceeds the chain-length")
@@ -45,6 +53,8 @@ CHECK_LEDS(battery)
 CHECK_LEDS(peripheral_battery)
 CHECK_LEDS(layer_state)
 CHECK_LEDS(ble_state)
+CHECK_MODIFIERS(held_modifiers)
+CHECK_MODIFIERS(peripheral_held_modifiers)
 CHECK_SINGLE_LED(usb_state);
 CHECK_SINGLE_LED(output_fallback);
 CHECK_SINGLE_LED(capslock);
@@ -84,6 +94,25 @@ static void draw_own_battery(struct led_rgb *pixels) {
     static const uint8_t leds[] = DT_PROP(NODE, battery);
 
     draw_gauge(pixels, zmk_battery_state_of_charge(), leds, ARRAY_SIZE(leds));
+#endif
+}
+
+#if IS_CENTRAL
+#define HELD_MODIFIERS held_modifiers
+#else
+#define HELD_MODIFIERS peripheral_held_modifiers
+#endif
+
+static void draw_held_modifiers(struct led_rgb *pixels) {
+#if HAS(HELD_MODIFIERS)
+    static const uint8_t pairs[] = DT_PROP(NODE, HELD_MODIFIERS);
+    zmk_mod_flags_t held = zmk_rgb_status_modifiers();
+
+    for (size_t i = 0; i < ARRAY_SIZE(pairs); i += 2) {
+        if (held & pairs[i]) {
+            pixels[pairs[i + 1]] = RED;
+        }
+    }
 #endif
 }
 
@@ -210,6 +239,7 @@ static void draw_outputs(struct led_rgb *pixels) {
 
 void zmk_rgb_status_draw(struct led_rgb *pixels) {
     draw_own_battery(pixels);
+    draw_held_modifiers(pixels);
 #if IS_CENTRAL
     draw_peripheral_battery(pixels);
     draw_locks(pixels);
